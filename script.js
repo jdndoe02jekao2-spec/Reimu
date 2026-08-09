@@ -1,8 +1,3 @@
-  
-  // ⚡ تحسين أداء: كل الدوال المتكررة (رسائل، قطرات ماي، اهتزاز، مراقبة المسافة، الساعة)
-  // صار عليها فحص "document.hidden" — يعني إذا الصفحة مسكرة/بالخلفية، ما تشتغل
-  // ولا تستهلك بطارية، وترجع تشتغل عادي أول ما ترجع تفتحها. ما تغير أي شكل أو حركة.
-
   const ICONS = {
     sun: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
     moon: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>',
@@ -168,11 +163,11 @@
   }
   function getDaypart(hour, minute){
     const t = hour + minute/60;
-    if(t >= 3.6 && t < 7) return "fajr";
+    if(t >= (3 + 50/60) && t < 7) return "fajr";
     if(t >= 7 && t < 12) return "morning";
     if(t >= 12 && t < 16) return "noon";
     if(t >= 16 && t < 19) return "afternoon";
-    if(t >= 19 && t < 20.5) return "dusk";
+    if(t >= 19 && t < 20) return "dusk";
     return "night";
   }
 
@@ -2785,120 +2780,4 @@
     indicator.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
   }
 
-  function setActiveTab(tab){
-    const isResults = tab === 'results';
-    const searchBtn = document.getElementById('tab-search');
-    const favBtn = document.getElementById('tab-fav');
-    searchBtn.classList.toggle('active-tab', isResults);
-    favBtn.classList.toggle('active-tab', !isResults);
-    updateTabIndicator(isResults ? searchBtn : favBtn);
-
-    const resultsBox = document.getElementById('song-results');
-    const favBox = document.getElementById('song-favorites');
-    resultsBox.classList.toggle('hidden', !isResults);
-    favBox.classList.toggle('hidden', isResults);
-    const shownBox = isResults ? resultsBox : favBox;
-    shownBox.classList.remove('tab-content-in');
-    void shownBox.offsetWidth;
-    shownBox.classList.add('tab-content-in');
-
-    if(!isResults) renderFavorites();
-  }
-  document.getElementById('tab-search').addEventListener('click', ()=> setActiveTab('results'));
-  document.getElementById('tab-fav').addEventListener('click', ()=> setActiveTab('favorites'));
-  window.addEventListener('resize', ()=>{
-    const active = document.querySelector('.search-tab.active-tab');
-    if(active) updateTabIndicator(active);
-  });
-
-  function renderResults(items){
-    const box = document.getElementById('song-results');
-    box.innerHTML = '';
-    if(!items || !items.length){
-      box.innerHTML = '<div class="song-empty">ما لكيت نتايج</div>';
-      return;
-    }
-    items.forEach(item=> box.appendChild(createSongRow(item.id.videoId, item.snippet.title)));
-  }
-
-  document.getElementById('song-search-btn').addEventListener('click', ()=>{
-    const q = document.getElementById('song-input').value.trim();
-    if(!q) return;
-    setActiveTab('results');
-    const box = document.getElementById('song-results');
-    const heartIcon = document.getElementById('search-heart-icon');
-    heartIcon.classList.add('spin');
-    box.innerHTML = '<div class="song-empty">جاري البحث...</div>';
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(()=> controller.abort(), 8000);
-
-    fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=6&q=' + encodeURIComponent(q) + '&key=' + YT_API_KEY, { signal: controller.signal })
-      .then(r=>{
-        clearTimeout(timeoutId);
-        return r.json().then(data=>({ status: r.status, ok: r.ok, data }));
-      })
-      .then(({status, ok, data})=>{
-        heartIcon.classList.remove('spin');
-        if(!ok || data.error){
-          const reason = (data.error && data.error.message) ? data.error.message : ('HTTP ' + status);
-          box.innerHTML = '<div class="song-empty" style="direction:ltr;">خطأ: ' + reason + '</div>';
-          return;
-        }
-        renderResults(data.items);
-      })
-      .catch((err)=>{
-        clearTimeout(timeoutId);
-        heartIcon.classList.remove('spin');
-        const msg = (err && err.name === 'AbortError') ? 'ما وصل رد من يوتيوب (تايم آوت) — تأكد من الإنترنت' : 'تعذر الوصول للخدمة (' + (err && err.message ? err.message : 'خطأ شبكة') + ')';
-        box.innerHTML = '<div class="song-empty">' + msg + '</div>';
-      });
-  });
-
-  document.getElementById('song-input').addEventListener('keydown', (e)=>{
-    if(e.key === 'Enter'){ document.getElementById('song-search-btn').click(); }
-  });
-
-  document.getElementById('music-toggle').addEventListener('click', ()=>{
-    const panel = document.getElementById('search-panel');
-    const nowPlaying = document.getElementById('now-playing-panel');
-    const panelOpen = !panel.classList.contains('hidden');
-    const nowPlayingOpen = !nowPlaying.classList.contains('hidden');
-
-    if(panelOpen || nowPlayingOpen){
-      hidePanel(panel);
-      hidePanel(nowPlaying);
-      return;
-    }
-
-    if(hasTrack){
-      showPanel(nowPlaying);
-      return;
-    }
-
-    showPanel(panel);
-    const hasResults = document.getElementById('song-results').children.length > 0;
-    const favs = getFavorites();
-    setActiveTab((!hasResults && favs.length) ? 'favorites' : 'results');
-  });
-
-  function updateMusicIcon(){
-    const musicIcon = document.getElementById('music-icon');
-    musicIcon.innerHTML = heartSVG(playing ? 'var(--accent)' : 'var(--text)', 16);
-    musicIcon.style.opacity = playing ? '1' : '0.6';
-    musicIcon.classList.toggle('beat', playing);
-  }
-
-  
-  document.getElementById('search-heart-icon').innerHTML = heartSVG('var(--accent)', 18);
-  document.getElementById('search-input-icon').innerHTML = ICONS.search;
-  regenerateWaterDrops();
-  updateMusicIcon();
-  tick();
-  setInterval(tick, 1000);
-  scheduleNextWalk(cat1, cat2, 150 + Math.random() * 250);
-  scheduleNextWalk(cat2, cat1, 400 + Math.random() * 300);
-  scheduleNextChairSit(45000 + Math.random() * 25000);
-  scheduleNextScene(9000 + Math.random() * 8000);
-  scheduleGuaranteedMeet(35000 + Math.random() * 15000);
-  scheduleNextWatering();
+  function setActi
