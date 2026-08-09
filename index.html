@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>العد التنازلي — الشهر المميز مالتنا</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+<div id="bg-image"></div>
+<div id="bg-overlay"></div>
+<div id="water-drops"></div>
+<div id="time-effects"></div>
+
+<main id="app" class="relative min-h-screen w-full flex justify-center">
+<div class="app-frame flex flex-col items-center justify-center px-4 py-10">
+
+  
+  <div class="fixed top-4 left-4 md:top-6 md:left-6 z-20 flex items-center gap-2">
+    <button id="music-toggle"
+      class="flex items-center gap-2 px-3 py-2 rounded-full text-sm glass-card">
+      <span id="music-icon" class="w-4 h-4"></span>
+      <span class="hidden md:inline">موسيقى</span>
+    </button>
+  </div>
+
+  <div id="search-panel" class="hidden fixed z-20" style="top:4.5rem; left:0; right:0; margin:0 auto; width:min(290px,90vw);">
+    <div class="rounded-2xl glass-card shadow-xl p-3">
+      <div class="flex items-center gap-2 rounded-full search-input-row px-3 py-2">
+        <span id="search-input-icon" class="theme-text" style="opacity:.55; flex-shrink:0; display:flex;"></span>
+        <input id="song-input" type="text" placeholder="اسم الأغنية..."
+          class="flex-1 text-sm theme-text" style="background:transparent; border:none; outline:none;" />
+        <button id="song-search-btn" aria-label="بحث" class="flex items-center justify-center" style="width:20px; height:20px; flex-shrink:0;">
+          <span id="search-heart-icon"></span>
+        </button>
+      </div>
+
+      <div id="search-tabs-row" class="search-tabs mt-2">
+        <span id="tab-indicator" class="tab-indicator"></span>
+        <button id="tab-search" class="search-tab active-tab" type="button">الاغاني =w=</button>
+        <button id="tab-fav" class="search-tab" type="button">المفضلة</button>
+      </div>
+
+      <div id="song-results" class="flex flex-col gap-1.5 mt-2" style="max-height:220px; overflow-y:auto;"></div>
+      <div id="song-favorites" class="hidden flex-col gap-1.5 mt-2" style="max-height:220px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div id="now-playing-panel" class="hidden fixed z-20" style="top:4.5rem; left:0; right:0; margin:0 auto; width:min(240px,80vw);">
+    <div class="rounded-2xl glass-card" style="display:flex; align-items:center; gap:10px; padding:8px 14px;">
+      <button id="np-playpause" class="flex items-center justify-center" style="width:22px; height:22px; color:var(--text); flex-shrink:0;">
+        <span id="np-playpause-icon"></span>
+      </button>
+      <div id="now-playing-title" class="text-xs theme-text" style="flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+      <button id="np-search-again" class="flex items-center justify-center" style="width:18px; height:18px; color:var(--text); opacity:0.75; flex-shrink:0;" aria-label="بحث عن أغنية ثانية">
+        <span id="np-search-again-icon"></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="yt-player-wrap" class="fixed" style="top:0; left:0; width:200px; height:112px; opacity:0; pointer-events:none; z-index:-1;">
+    <div id="yt-player"></div>
+  </div>
+
+  
+  <div class="content-shift">
+  <div class="relative z-10 text-center mb-8">
+    <div class="flex items-center justify-center gap-2 mb-2 text-sm md:text-base on-photo">
+      <span id="daynight-icon-1" class="w-4 h-4"></span>
+      <span id="daypart-label">الشهر المميز مالتنا</span>
+      <span id="daynight-icon-2" class="w-4 h-4"></span>
+    </div>
+    <h1 class="font-display text-3xl md:text-5xl mb-2 on-photo">العد التنازلي إلنا</h1>
+    <p class="text-sm md:text-lg opacity-90 on-photo">إلى 1 نوفمبر 2026 — الشهر الي رح اشوف بي رغاوي <span id="name-heart" class="inline-flex align-middle"></span></p>
+  </div>
+
+  
+  <div class="relative z-10 flex gap-2 md:gap-4 mb-8">
+    <div id="card-days" class="relative overflow-visible flex flex-col items-center justify-center rounded-2xl px-3 py-4 md:px-6 md:py-6 w-[70px] md:w-[110px] shadow-xl glass-card time-card">
+      <span id="val-days" data-value="" class="text-2xl md:text-4xl font-black tabular-nums">00</span>
+      <span class="text-[10px] md:text-xs mt-1 opacity-80">يوم</span>
+    </div>
+    <div id="card-hours" class="relative overflow-visible flex flex-col items-center justify-center rounded-2xl px-3 py-4 md:px-6 md:py-6 w-[70px] md:w-[110px] shadow-xl glass-card time-card">
+      <span id="val-hours" data-value="" class="text-2xl md:text-4xl font-black tabular-nums">00</span>
+      <span class="text-[10px] md:text-xs mt-1 opacity-80">ساعة</span>
+    </div>
+    <div id="card-mins" class="relative overflow-visible flex flex-col items-center justify-center rounded-2xl px-3 py-4 md:px-6 md:py-6 w-[70px] md:w-[110px] shadow-xl glass-card time-card">
+      <span id="val-mins" data-value="" class="text-2xl md:text-4xl font-black tabular-nums">00</span>
+      <span class="text-[10px] md:text-xs mt-1 opacity-80">دقيقة</span>
+    </div>
+    <div id="card-secs" class="relative overflow-visible flex flex-col items-center justify-center rounded-2xl px-3 py-4 md:px-6 md:py-6 w-[70px] md:w-[110px] shadow-xl glass-card time-card">
+      <span id="val-secs" data-value="" class="text-2xl md:text-4xl font-black tabular-nums">00</span>
+      <span class="text-[10px] md:text-xs mt-1 opacity-80">ثانية</span>
+    </div>
+  </div>
+
+  
+  <div id="progress-section" class="relative z-10 w-full max-w-md">
+    <div class="flex justify-between text-xs mb-1 opacity-90 on-photo">
+      <span>بداية الانتظار</span>
+      <span id="progress-label">0.0٪</span>
+      <span> 1 نوفمبر</span>
+    </div>
+    <div class="w-full h-2.5 rounded-full overflow-hidden progress-track">
+      <div id="progress-fill" class="h-full rounded-full progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  
+  <div id="ceiling-marker" class="relative z-10 mt-8 flex items-center gap-1.5 text-xs md:text-sm opacity-90 on-photo">
+    <span>كل ثانية تمر تخلينا اقرب</span>
+    <span id="tagline-heart" class="inline-flex"></span>
+  </div>
+  </div>
+
+  
+  <div id="cat-stage" class="fixed bottom-4 md:bottom-8 z-20" style="left:50%; width:min(28rem,100vw); transform:translateX(-50%); height:0;">
+    <div id="cat-ball" style="position:absolute; bottom:34px; left:0; width:15px; height:15px; border-radius:50%; background:radial-gradient(circle at 32% 28%, #ffd9ec, #ff8cc6 55%, #ef5ea3 100%); box-shadow:0 2px 3px rgba(0,0,0,0.25), inset -2px -2px 3px rgba(190,40,110,0.35); opacity:0; pointer-events:none; z-index:5;"></div>
+    <div id="pat-hand" style="position:absolute; bottom:56px; left:0; width:14px; height:14px; border-radius:50%; box-shadow:0 2px 3px rgba(0,0,0,0.2); opacity:0; pointer-events:none; z-index:6;"></div>
+    <div id="sleep-hold-hands" class="absolute" style="bottom:16px; left:0; display:flex; align-items:center; opacity:0; pointer-events:none; z-index:4; transition:opacity .6s ease;">
+      <span style="width:11px; height:11px; border-radius:50%; display:inline-block; background:var(--accent2);"></span>
+      <span style="width:11px; height:11px; border-radius:50%; display:inline-block; margin-left:-3px; background:#FFFFFF; border:1.4px solid #E9B9C9;"></span>
+    </div>
+    <div id="cat-flower" style="position:absolute; bottom:40px; left:0; width:22px; height:28px; opacity:0; pointer-events:none; z-index:6;">
+      <svg width="22" height="28" viewBox="0 0 22 28">
+        <line x1="11" y1="26" x2="11" y2="10" stroke="#7FAE6A" stroke-width="1.6" stroke-linecap="round" />
+        <path d="M11 20 C8 19 6.5 20.5 6 22.5 C8.5 23 10 21.8 11 20 Z" fill="#8CC07A" />
+        <g id="cat-flower-petals">
+          <ellipse cx="11" cy="4.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" />
+          <ellipse cx="11" cy="4.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(45 11 8)" />
+          <ellipse cx="11" cy="4.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(90 11 8)" />
+          <ellipse cx="11" cy="4.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(135 11 8)" />
+          <ellipse cx="11" cy="4.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(180 11 8)" />
+          <ellipse cx="11" cy="4.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(225 11 8)" />
+          <ellipse cx="11" cy="4.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(270 11 8)" />
+          <ellipse cx="11" cy="4.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(315 11 8)" />
+        </g>
+        <circle cx="11" cy="8" r="2.3" fill="#F6C445" stroke="#E0A82E" stroke-width="0.4" />
+      </svg>
+    </div>
+    <div id="cat-cake" style="position:absolute; bottom:44px; left:0; width:20px; height:20px; font-size:18px; line-height:1; opacity:0; pointer-events:none; z-index:6;">🍰</div>
+    <div id="cat-bandage" style="position:absolute; bottom:51px; left:0; width:18px; height:18px; font-size:16px; line-height:1; opacity:0; pointer-events:none; z-index:6; transition:opacity .35s ease;">🩹</div>
+
+    <div id="cat-chair-1" style="position:absolute; bottom:0; left:0; width:34px; height:38px; opacity:1; pointer-events:none; z-index:2;">
+      <svg width="34" height="38" viewBox="0 0 34 38">
+        <rect x="6" y="1" width="22" height="20" rx="8" fill="#FFFFFF" stroke="#E9B9C9" stroke-width="1.5" />
+        <path d="M17 8.6 C16 6.9 13.6 7.5 13.6 9.4 C13.6 11.1 15.4 12.5 17 13.7 C18.6 12.5 20.4 11.1 20.4 9.4 C20.4 7.5 18 6.9 17 8.6 Z" fill="#F3B6C9" opacity="0.85" />
+        <rect x="3" y="19" width="28" height="8" rx="4" fill="#FFFFFF" stroke="#E9B9C9" stroke-width="1.5" />
+        <line x1="7" y1="26" x2="7" y2="37" stroke="#E9B9C9" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="27" y1="26" x2="27" y2="37" stroke="#E9B9C9" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="11" y1="27" x2="11" y2="35" stroke="#EFCBD8" stroke-width="2" stroke-linecap="round" />
+        <line x1="23" y1="27" x2="23" y2="35" stroke="#EFCBD8" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </div>
+    <div id="cat-chair-2" style="position:absolute; bottom:0; left:0; width:34px; height:38px; opacity:1; pointer-events:none; z-index:2;">
+      <svg width="34" height="38" viewBox="0 0 34 38">
+        <rect x="6" y="1" width="22" height="20" rx="8" fill="#FFFFFF" stroke="#E9B9C9" stroke-width="1.5" />
+        <path d="M17 8.6 C16 6.9 13.6 7.5 13.6 9.4 C13.6 11.1 15.4 12.5 17 13.7 C18.6 12.5 20.4 11.1 20.4 9.4 C20.4 7.5 18 6.9 17 8.6 Z" fill="#F3B6C9" opacity="0.85" />
+        <rect x="3" y="19" width="28" height="8" rx="4" fill="#FFFFFF" stroke="#E9B9C9" stroke-width="1.5" />
+        <line x1="7" y1="26" x2="7" y2="37" stroke="#E9B9C9" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="27" y1="26" x2="27" y2="37" stroke="#E9B9C9" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="11" y1="27" x2="11" y2="35" stroke="#EFCBD8" stroke-width="2" stroke-linecap="round" />
+        <line x1="23" y1="27" x2="23" y2="35" stroke="#EFCBD8" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </div>
+
+    <div id="cat-drawing" style="position:absolute; bottom:40px; left:0; width:26px; height:30px; opacity:0; pointer-events:none; z-index:6;">
+      <svg width="26" height="30" viewBox="0 0 26 30">
+        <rect x="1" y="1" width="24" height="28" rx="2.5" fill="#FFFFFF" stroke="#E9CFD1" stroke-width="1.2" />
+        <g id="drawing-scribble" stroke="#B9A6C9" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0">
+          <path d="M6 23 Q9 18 7 15 Q13 20 11 12 Q17 18 15 10 Q19 15 18 19" />
+        </g>
+        <g id="drawing-shape-rose" style="display:none;">
+          <path d="M13 27 L13 16" stroke="#7FAE6A" stroke-width="1.3" fill="none" stroke-linecap="round" />
+          <path d="M13 21 C10.3 20 9 21.6 9 22.8" stroke="#7FAE6A" stroke-width="1" fill="none" stroke-linecap="round" />
+          <circle cx="13" cy="10" r="4.4" fill="#F3B6C9" stroke="#D9789F" stroke-width="0.8" />
+          <path d="M13 10 m-2.2,0 a2.2,2.2 0 1,1 4.4,0 a1.4,1.4 0 1,1 -2.8,0" stroke="#D9789F" stroke-width="0.7" fill="none" />
+        </g>
+        <g id="drawing-shape-duck" style="display:none;">
+          <ellipse cx="11" cy="19" rx="7.4" ry="5.2" fill="#F6DD86" stroke="#D9B94E" stroke-width="0.6" />
+          <circle cx="18" cy="12.5" r="3.8" fill="#F6DD86" stroke="#D9B94E" stroke-width="0.6" />
+          <polygon points="21.4,12.5 24.4,11.8 21.4,10.6" fill="#E8A23A" />
+          <circle cx="19.2" cy="11.4" r="0.55" fill="#4B4B4B" />
+        </g>
+        <g id="drawing-shape-boat" style="display:none;">
+          <polygon points="5,22 21,22 18,27 8,27" fill="#B7D3E0" stroke="#7FA9BC" stroke-width="0.7" />
+          <line x1="13" y1="22" x2="13" y2="7" stroke="#8C6A4E" stroke-width="1.1" stroke-linecap="round" />
+          <polygon points="13,8 13,20.5 20,20.5" fill="#F5F1E6" stroke="#D8CFC0" stroke-width="0.5" />
+        </g>
+        <g id="drawing-shape-heart" style="display:none;">
+          <path d="M13 24 C5 18 3 12 7 9 C10 6.6 13 8.5 13 12 C13 8.5 16 6.6 19 9 C23 12 21 18 13 24 Z" fill="#F0729A" stroke="#D9456F" stroke-width="0.4" />
+        </g>
+      </svg>
+    </div>
+    <div id="cat-pencil" style="position:absolute; bottom:52px; left:0; width:14px; height:14px; opacity:0; pointer-events:none; z-index:7;">
+      <svg width="14" height="14" viewBox="0 0 14 14">
+        <line x1="2" y1="12" x2="11" y2="3" stroke="#9C7AC7" stroke-width="2.2" stroke-linecap="round" />
+        <polygon points="10,2 12,4 11,5 9,3" fill="#F2C14E" />
+        <polygon points="1,13 3,13 2,10" fill="#4B4B4B" />
+      </svg>
+    </div>
+
+    <div id="cat1-wrap" class="absolute flex flex-col items-end gap-2" style="bottom:0; left:0; pointer-events:auto;">
+      <div id="cat-bubble" class="bubble-fade max-w-[220px] md:max-w-[260px] px-4 py-3 rounded-2xl rounded-br-sm text-sm md:text-base shadow-lg theme-bubble">
+        ...
+      </div>
+      <button id="cat-button" class="relative" aria-label="القطة">
+        <svg width="72" height="72" viewBox="0 0 100 100">
+          <g id="cat-svg-inner">
+            <path id="cat-ear-l" d="M28 30 L18 8 L42 24 Z" />
+            <path id="cat-ear-r" d="M72 30 L82 8 L58 24 Z" />
+            <circle id="cat-head" cx="50" cy="45" r="26" />
+            <ellipse cx="50" cy="52" rx="16" ry="12" fill="rgba(255,255,255,0.85)" />
+            <circle id="cat-eye-l" cx="42" cy="44" r="3" />
+            <circle id="cat-eye-r" cx="58" cy="44" r="3" />
+            <path id="cat-eye-l-closed" d="M38.5 44 Q42 47 45.5 44" fill="none" stroke-width="2" stroke-linecap="round" style="display:none;" />
+            <path id="cat-eye-r-closed" d="M54.5 44 Q58 47 61.5 44" fill="none" stroke-width="2" stroke-linecap="round" style="display:none;" />
+            <g id="cat-eyes-dizzy" style="display:none;">
+              <path transform="translate(42,44)" d="M0,-3.2 C1.9,-3.2 3.2,-1.7 3.1,0.2 C3,2.1 1.3,3.1 -0.3,2.6 C-1.6,2.2 -2,0.9 -1.1,0.1" fill="none" stroke="#3D3550" stroke-width="1.3" stroke-linecap="round" />
+              <path transform="translate(58,44)" d="M0,-3.2 C1.9,-3.2 3.2,-1.7 3.1,0.2 C3,2.1 1.3,3.1 -0.3,2.6 C-1.6,2.2 -2,0.9 -1.1,0.1" fill="none" stroke="#3D3550" stroke-width="1.3" stroke-linecap="round" />
+            </g>
+            <g id="cat-dizzy-ring" style="display:none;" opacity="0.9">
+              <text x="50" y="8" font-size="8" text-anchor="middle" fill="#B98BD1">✦</text>
+              <text x="61" y="15" font-size="6" text-anchor="middle" fill="#E0648B">✦</text>
+              <text x="39" y="15" font-size="6" text-anchor="middle" fill="#E0648B">✦</text>
+            </g>
+            <path id="cat-nose" d="M47 52 L53 52 L50 55 Z" />
+            <g id="cat-blush" style="display:none;" stroke="#F0729A" stroke-width="1.3" stroke-linecap="round" opacity="0.9">
+              <line x1="29" y1="51" x2="35" y2="48" />
+              <line x1="31" y1="55" x2="37" y2="52" />
+              <line x1="33" y1="59" x2="39" y2="56" />
+              <line x1="71" y1="51" x2="65" y2="48" />
+              <line x1="69" y1="55" x2="63" y2="52" />
+              <line x1="67" y1="59" x2="61" y2="56" />
+            </g>
+            <g id="cat-kissmark" style="display:none;" transform="translate(35,49)">
+              <path d="M-4.2 -1 C-4.2 -3.4 -1.4 -3.4 0 -1 C1.4 -3.4 4.2 -3.4 4.2 -1 C4.2 1.1 1.6 2.8 0 3.9 C-1.6 2.8 -4.2 1.1 -4.2 -1 Z" fill="#D9456F" opacity="0.9" />
+            </g>
+            <g id="cat-whiskers" stroke-width="1" opacity="0.5">
+              <line id="cat-whisker-target" x1="20" y1="50" x2="36" y2="52" />
+              <line x1="20" y1="58" x2="36" y2="56" />
+              <line x1="80" y1="50" x2="64" y2="52" />
+              <line x1="80" y1="58" x2="64" y2="56" />
+            </g>
+          </g>
+        </svg>
+      </button>
+    </div>
+
+    <div id="cat2-wrap" class="absolute flex flex-col items-end gap-2" style="bottom:0; left:0; pointer-events:auto;">
+      <div id="cat2-bubble" class="bubble-fade max-w-[220px] md:max-w-[260px] px-4 py-3 rounded-2xl rounded-br-sm text-sm md:text-base shadow-lg theme-bubble">
+        ...
+      </div>
+      <button id="cat2-button" class="relative" aria-label="القطة البيضاء">
+        <svg width="72" height="72" viewBox="0 0 100 100">
+          <g id="cat2-svg-inner">
+            <path id="cat2-ear-l" d="M28 30 L18 8 L42 24 Z" fill="#FFFFFF" stroke="#E9B9C9" stroke-width="1.5" />
+            <path id="cat2-ear-r" d="M72 30 L82 8 L58 24 Z" fill="#FFFFFF" stroke="#E9B9C9" stroke-width="1.5" />
+            <circle id="cat2-head" cx="50" cy="45" r="26" fill="#FFFFFF" stroke="#E9B9C9" stroke-width="1.5" />
+            <ellipse cx="50" cy="52" rx="16" ry="12" fill="rgba(255,255,255,0.9)" />
+
+            <text id="cat2-ribbon" x="50" y="24" font-size="22" text-anchor="middle" dominant-baseline="middle">🎀</text>
+
+            <circle id="cat2-eye-l" cx="42" cy="44" r="3" fill="#3D3550" />
+            <circle id="cat2-eye-r" cx="58" cy="44" r="3" fill="#3D3550" />
+            <g id="cat2-lashes-open" stroke="#3D3550" stroke-width="1.3" stroke-linecap="round" fill="none">
+              <path d="M40 43.3 Q37.2 42.9 35.3 42" />
+              <path d="M60 43.3 Q62.8 42.9 64.7 42" />
+            </g>
+            <path id="cat2-eye-l-closed" d="M38.5 44 Q42 47 45.5 44" fill="none" stroke="#3D3550" stroke-width="2" stroke-linecap="round" style="display:none;" />
+            <path id="cat2-eye-r-closed" d="M54.5 44 Q58 47 61.5 44" fill="none" stroke="#3D3550" stroke-width="2" stroke-linecap="round" style="display:none;" />
+            <g id="cat2-eyes-dizzy" style="display:none;">
+              <path transform="translate(42,44)" d="M0,-3.2 C1.9,-3.2 3.2,-1.7 3.1,0.2 C3,2.1 1.3,3.1 -0.3,2.6 C-1.6,2.2 -2,0.9 -1.1,0.1" fill="none" stroke="#3D3550" stroke-width="1.3" stroke-linecap="round" />
+              <path transform="translate(58,44)" d="M0,-3.2 C1.9,-3.2 3.2,-1.7 3.1,0.2 C3,2.1 1.3,3.1 -0.3,2.6 C-1.6,2.2 -2,0.9 -1.1,0.1" fill="none" stroke="#3D3550" stroke-width="1.3" stroke-linecap="round" />
+            </g>
+            <g id="cat2-dizzy-ring" style="display:none;" opacity="0.9">
+              <text x="50" y="8" font-size="8" text-anchor="middle" fill="#B98BD1">✦</text>
+              <text x="61" y="15" font-size="6" text-anchor="middle" fill="#E0648B">✦</text>
+              <text x="39" y="15" font-size="6" text-anchor="middle" fill="#E0648B">✦</text>
+            </g>
+            <path id="cat2-nose" d="M47 52 L53 52 L50 55 Z" fill="#E0648B" />
+            <g id="cat2-blush" style="display:none;" stroke="#F0729A" stroke-width="1.3" stroke-linecap="round" opacity="0.9">
+              <line x1="29" y1="51" x2="35" y2="48" />
+              <line x1="31" y1="55" x2="37" y2="52" />
+              <line x1="33" y1="59" x2="39" y2="56" />
+              <line x1="71" y1="51" x2="65" y2="48" />
+              <line x1="69" y1="55" x2="63" y2="52" />
+              <line x1="67" y1="59" x2="61" y2="56" />
+            </g>
+            <g id="cat2-kissmark" style="display:none;" transform="translate(35,49)">
+              <path d="M-4.2 -1 C-4.2 -3.4 -1.4 -3.4 0 -1 C1.4 -3.4 4.2 -3.4 4.2 -1 C4.2 1.1 1.6 2.8 0 3.9 C-1.6 2.8 -4.2 1.1 -4.2 -1 Z" fill="#D9456F" opacity="0.9" />
+            </g>
+            <g id="cat2-whiskers" stroke="#3D3550" stroke-width="1" opacity="0.5">
+              <line x1="20" y1="50" x2="36" y2="52" />
+              <line x1="20" y1="58" x2="36" y2="56" />
+              <line x1="80" y1="50" x2="64" y2="52" />
+              <line x1="80" y1="58" x2="64" y2="56" />
+            </g>
+          </g>
+        </svg>
+      </button>
+      <div id="cat2-water-fx" class="absolute" style="left:-28px; bottom:2px; width:56px; height:60px; opacity:0; pointer-events:none; z-index:2;">
+        <div id="cat2-water-pot" style="position:absolute; bottom:0; left:6px; width:24px; height:32px; transform-origin:bottom center;">
+          <svg width="24" height="32" viewBox="0 0 24 32">
+            <line x1="12" y1="21" x2="12" y2="11" stroke="#7FAE6A" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M12 17 C9 16 7.5 17.5 7 19.5 C9.5 20 11 18.8 12 17 Z" fill="#8CC07A" />
+            <path d="M12 14 C15 13 16.5 14.5 17 16.5 C14.5 17 13 15.8 12 14 Z" fill="#8CC07A" />
+            <g id="cat2-daisy-petals">
+              <ellipse cx="12" cy="5.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" />
+              <ellipse cx="12" cy="5.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(45 12 9)" />
+              <ellipse cx="12" cy="5.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(90 12 9)" />
+              <ellipse cx="12" cy="5.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(135 12 9)" />
+              <ellipse cx="12" cy="5.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(180 12 9)" />
+              <ellipse cx="12" cy="5.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(225 12 9)" />
+              <ellipse cx="12" cy="5.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(270 12 9)" />
+              <ellipse cx="12" cy="5.4" rx="2" ry="3.6" fill="#FFFFFF" stroke="#EADFE0" stroke-width="0.4" transform="rotate(315 12 9)" />
+            </g>
+            <circle cx="12" cy="9" r="2.3" fill="#F6C445" stroke="#E0A82E" stroke-width="0.4" />
+            <path d="M4 21 L20 21 L18 30 Q12 31.5 6 30 Z" fill="#D98C56" stroke="#B96E3E" stroke-width="0.8" />
+            <path d="M3.4 21 L20.6 21 L20.2 23.2 L3.8 23.2 Z" fill="#C97B45" stroke="#B96E3E" stroke-width="0.8" />
+          </svg>
+        </div>
+        <svg id="cat2-watering-can" width="32" height="28" viewBox="0 0 40 34" style="position:absolute; bottom:15px; left:-9px; transform-origin:78% 75%;">
+          <path d="M7 15 Q7 9 14 9 L19 9 Q25 9 25 15 L25 22 Q25 27 19 27 L12 27 Q7 27 7 22 Z" fill="#B7C0C8" stroke="#5F6971" stroke-width="1.4" />
+          <ellipse cx="16" cy="9" rx="5.4" ry="2" fill="#9AA4AC" stroke="#5F6971" stroke-width="1" />
+          <path d="M10.5 10 Q4 5 9.5 1" fill="none" stroke="#5F6971" stroke-width="2.1" stroke-linecap="round" />
+          <path d="M24 13.5 L35.5 6.5 L37 9 L26.5 16.5 Z" fill="#B7C0C8" stroke="#5F6971" stroke-width="1.2" />
+          <ellipse cx="36.5" cy="6.5" rx="3.4" ry="2.5" fill="#9AA4AC" stroke="#5F6971" stroke-width="1" />
+          <circle cx="35.2" cy="5.8" r="0.4" fill="#5F6971" />
+          <circle cx="37.4" cy="5.6" r="0.4" fill="#5F6971" />
+          <circle cx="36.2" cy="7.4" r="0.4" fill="#5F6971" />
+          <circle cx="38.2" cy="7.2" r="0.4" fill="#5F6971" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
